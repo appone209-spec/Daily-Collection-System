@@ -1,14 +1,63 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Siyapatha Prime Credit Daily</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>Siyapatha Prime Credit - Daily Collection &amp; Loan MIS</title>
   <style>
-    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
-    iframe { border: none; width: 100%; height: 100%; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b1120;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
   </style>
 </head>
-<body>
-  <iframe src="https://script.google.com/macros/s/AKfycbwHg_fmFplb4vFXzi3PCvzw_r8OrR-zK2XdgPomLYDLU7jo4qtXUUUB3bfi6Cc96laAuw/exec"></iframe>
+<body oncontextmenu="return false;">
+  <iframe id="appFrame" allow="clipboard-read; clipboard-write; geolocation" allowfullscreen></iframe>
+
+  <script>
+    (function() {
+      // Oyage aluth Google Apps Script Web App (/exec) URL eka
+      var baseScriptUrl = "https://script.google.com/macros/s/AKfycbwHg_fmFplb4vFXzi3PCvzw_r8OrR-zK2XdgPomLYDLU7jo4qtXUUUB3bfi6Cc96IaAuw/exec";
+
+      // Danata thiyena GitHub Pages URL eka auto detect karanna
+      var hostUrl = window.location.origin + window.location.pathname;
+
+      // URL eke ena ?tab=... saha &switchUser=1 parameters aragena hostUrl ekath ekka iframe ekata pass karanna
+      var params = new URLSearchParams(window.location.search || "");
+      params.set("host", hostUrl);
+
+      var frame = document.getElementById("appFrame");
+      frame.src = baseScriptUrl + "?" + params.toString();
+
+      // Iframe eka load unama hostUrl eka postMessage harahath yawanna
+      frame.addEventListener("load", function() {
+        try {
+          frame.contentWindow.postMessage({ type: "DCMIS_HOST_URL", hostUrl: hostUrl }, "*");
+        } catch (e) {}
+      });
+
+      // Iframe eken new tab request ekak awoth GitHub link ekenma open karanna
+      window.addEventListener("message", function(ev) {
+        try {
+          var data = ev && ev.data;
+          if (data && data.type === "DCMIS_OPEN_NEW_TAB") {
+            var nextUrl = hostUrl + "?tab=" + encodeURIComponent(data.tab || "dashboard");
+            if (data.switchUser) nextUrl += "&switchUser=1";
+            window.open(nextUrl, "_blank");
+          }
+        } catch (e) {}
+      });
+    })();
+  </script>
 </body>
 </html>
